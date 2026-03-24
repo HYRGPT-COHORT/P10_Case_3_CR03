@@ -1,0 +1,119 @@
+@layer components {
+	.issue-card {
+		background: #fff;
+		border-radius: 12px;
+		padding: 16px;
+		box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		cursor: pointer;
+		transition: transform 0.2s ease, box-shadow 0.2s ease;
+		outline: none;
+		border: 1px solid #e2e8f0;
+	}
+
+	.issue-card:focus-visible,
+	.issue-card:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+	}
+
+	.card-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		font-size: 0.8rem;
+		color: #64748b;
+	}
+
+	.issue-id {
+		font-weight: 600;
+	}
+
+	.date {
+		color: #94a3b8;
+	}
+
+	.issue-title {
+		margin: 0;
+		font-size: 0.95rem;
+		font-weight: 600;
+		color: #0f172a;
+		line-height: 1.3;
+	}
+
+	.issue-description {
+		margin: 0;
+		color: #64748b;
+		font-size: 0.85rem;
+		line-height: 1.4;
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+
+	.card-footer {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		margin-top: 4px;
+	}
+
+	.assignee {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.assignee img {
+		width: 32px;
+		height: 32px;
+		border-radius: 50%;
+		object-fit: cover;
+		border: 2px solid rgba(249, 115, 22, 0.3);
+	}
+
+	.avatar-small {
+		width: 32px;
+		height: 32px;
+		border-radius: 50%;
+		background: linear-gradient(135deg, #fbbf24, #f97316);
+		color: #fff;
+		font-weight: 700;
+		font-size: 0.75rem;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.assignee-name {
+		font-weight: 500;
+		color: #334155;
+		font-size: 0.85rem;
+	}
+
+	.priority {
+		padding: 4px 12px;
+		border-radius: 999px;
+		font-size: 0.7rem;
+		font-weight: 600;
+		text-transform: uppercase;
+	}
+
+	.priority.low {
+		background: #dcfce7;
+		color: #166534;
+	}
+
+	.priority.medium {
+		background: #fef3c7;
+		color: #92400e;
+	}
+
+	.priority.high {
+		background: #fee2e2;
+		color: #be123c;
+	}
+}

@@ -1,0 +1,33 @@
+<aside class="owner-sidebar" aria-label="Owner navigation">
+  <div class="profile">
+    <ng-container *ngIf="user?.profileImage && !imageLoadError; else fallbackAvatar">
+      <img [src]="user!.profileImage" [alt]="user!.name" class="avatar" (error)="onImageError()" />
+    </ng-container>
+    <ng-template #fallbackAvatar>
+      <div class="avatar">{{ initials }}</div>
+    </ng-template>
+    <div>
+      <p class="greeting">{{ user?.name || 'Project Owner' }}</p>
+      <h2>{{ user?.email || 'owner@example.com' }}</h2>
+    </div>
+  </div>
+
+  <div class="metrics" aria-label="Owner stats">
+    <div class="metric-card">
+      <p>Projects Created</p>
+      <strong>{{ projectsCreated }}</strong>
+    </div>
+    <div class="metric-card">
+      <p>Issues Created</p>
+      <strong>{{ issuesCreated }}</strong>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav" aria-label="Primary">
+    <a routerLink="/owner-dashboard" routerLinkActive="active">Project Dashboard</a>
+    <a routerLink="/projects/create" routerLinkActive="active">Create Project</a>
+    <a routerLink="/issues/create" routerLinkActive="active">Create Issue</a>
+  </nav>
+
+  <button type="button" class="logout" (click)="handleLogout()">Logout</button>
+</aside>

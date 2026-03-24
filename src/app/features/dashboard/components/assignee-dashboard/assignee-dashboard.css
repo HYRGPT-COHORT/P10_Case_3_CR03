@@ -1,0 +1,296 @@
+@layer components {
+	:host {
+		display: block;
+		width: 100%;
+	}
+
+	.dashboard-shell {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		gap: 24px;
+		min-height: calc(100vh - 140px);
+		padding: 32px;
+		background: linear-gradient(135deg, #f8fafc 0%, #fef9c3 100%);
+	}
+
+	.dashboard-content {
+		background: #fff;
+		border-radius: 28px;
+		padding: 32px;
+		box-shadow: 0 30px 90px rgba(15, 23, 42, 0.15);
+		display: flex;
+		flex-direction: column;
+		gap: 24px;
+		max-width: 1400px;
+	}
+
+	.dashboard-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 16px;
+		padding: 16px 20px;
+		border-radius: 14px;
+		background: linear-gradient(90deg, #fbbf24 0%, #f97316 100%);
+		color: #0f172a;
+	}
+
+	.search-wrapper {
+		flex: 1;
+		max-width: 500px;
+	}
+
+	.search-wrapper label {
+		display: none;
+	}
+
+	.search-field {
+		position: relative;
+	}
+
+	.search-field input {
+		width: 100%;
+		padding: 12px 48px 12px 16px;
+		border-radius: 14px;
+		border: 1px solid #e2e8f0;
+		font-size: 15px;
+		background: #fff;
+		box-sizing: border-box;
+	}
+
+	.search-field input::placeholder {
+		color: #64748b;
+	}
+
+	.search-field svg {
+		position: absolute;
+		right: 14px;
+		top: 50%;
+		transform: translateY(-50%);
+		width: 18px;
+		height: 18px;
+		stroke: #0f172a;
+		stroke-width: 2;
+		fill: none;
+	}
+
+	.app-branding {
+		padding: 12px 18px;
+		background: transparent;
+		color: #0f172a;
+		font-weight: 700;
+		font-size: 1.1rem;
+		letter-spacing: 0.02em;
+		white-space: nowrap;
+	}
+
+	.app-branding p {
+		margin: 0;
+	}
+
+	.state-banner {
+		padding: 12px 16px;
+		border-radius: 14px;
+		background: #ecfccb;
+		color: #3f6212;
+		font-weight: 600;
+	}
+
+	.state-banner.error {
+		background: #fee2e2;
+		color: #991b1b;
+	}
+
+	.board {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+		gap: 18px;
+	}
+
+	.lane {
+		background: #f8fafc;
+		border-radius: 20px;
+		padding: 18px;
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+		min-height: 300px;
+		max-height: calc(100vh - 320px);
+		overflow-y: auto;
+	}
+
+	.lane header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		padding-bottom: 12px;
+		border-bottom: 3px solid transparent;
+	}
+
+	.lane:nth-child(1) header {
+		border-bottom-color: #38bdf8;
+	}
+
+	.lane:nth-child(2) header {
+		border-bottom-color: #fb923c;
+	}
+
+	.lane:nth-child(3) header {
+		border-bottom-color: #a855f7;
+	}
+
+	.lane:nth-child(4) header {
+		border-bottom-color: #22c55e;
+	}
+
+	.lane-header {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.lane-icon {
+		font-size: 1rem;
+		color: #64748b;
+	}
+
+	.lane-title {
+		font-weight: 600;
+		font-size: 0.85rem;
+		letter-spacing: 0.05em;
+		color: #0f172a;
+		text-transform: uppercase;
+	}
+
+	.lane-count {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 24px;
+		height: 24px;
+		padding: 0 8px;
+		border-radius: 999px;
+		font-size: 0.75rem;
+		font-weight: 700;
+		color: #fff;
+		margin-left: auto;
+	}
+
+	.lane-count.accent-todo {
+		background: #38bdf8;
+	}
+
+	.lane-count.accent-development {
+		background: #fb923c;
+	}
+
+	.lane-count.accent-testing {
+		background: #a855f7;
+	}
+
+	.lane-count.accent-completed {
+		background: #22c55e;
+	}
+
+	.lane-label {
+		display: none;
+	}
+
+	.lane header h3 {
+		display: none;
+	}
+
+	.lane span.accent-todo,
+	.lane span.accent-development,
+	.lane span.accent-testing,
+	.lane span.accent-completed {
+		display: none;
+	}
+
+	.cards {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		flex: 1;
+		overflow-y: auto;
+	}
+
+	.lane-empty {
+		margin: 0;
+		color: #94a3b8;
+		font-weight: 500;
+		font-size: 0.9rem;
+		text-align: center;
+		padding: 24px 0;
+	}
+
+	.empty-state {
+		text-align: center;
+		padding: 48px;
+		border: 2px dashed #cbd5f5;
+		border-radius: 28px;
+	}
+
+	.empty-state h3 {
+		margin: 0 0 12px;
+		color: #0f172a;
+	}
+
+	.empty-state p {
+		margin: 0;
+		color: #475569;
+	}
+
+	.accent-todo {
+		background: #38bdf8;
+	}
+
+	.accent-development {
+		background: #fb923c;
+	}
+
+	.accent-testing {
+		background: #a855f7;
+	}
+
+	.accent-completed {
+		background: #22c55e;
+	}
+
+	@media (max-width: 1024px) {
+		.dashboard-shell {
+			grid-template-columns: 1fr;
+			padding: 16px;
+		}
+
+		.dashboard-content {
+			padding: 24px;
+		}
+
+		.dashboard-header {
+			flex-direction: column;
+			align-items: stretch;
+			gap: 12px;
+		}
+
+		.search-wrapper {
+			max-width: 100%;
+		}
+
+		.app-branding {
+			text-align: center;
+		}
+	}
+
+	@media (max-width: 768px) {
+		.board {
+			grid-template-columns: repeat(2, 1fr);
+		}
+	}
+
+	@media (max-width: 600px) {
+		.board {
+			grid-template-columns: 1fr;
+		}
+	}
+}

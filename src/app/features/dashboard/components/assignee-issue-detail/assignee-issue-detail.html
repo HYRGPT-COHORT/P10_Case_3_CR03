@@ -1,0 +1,91 @@
+<ng-container *ngIf="currentUser as user">
+	<section class="detail-shell">
+		<app-assignee-sidebar
+			[user]="user"
+			[assignedIssueCount]="assignedIssueCount"
+			(logout)="handleLogout()"
+		></app-assignee-sidebar>
+
+		<main class="detail-content">
+			<nav class="breadcrumb" aria-label="Breadcrumb">
+				<button type="button" (click)="goBack()">Issue Dashboard</button>
+				<span>/</span>
+				<span>Issue Details</span>
+			</nav>
+
+			<div class="loader" *ngIf="isLoading">
+				<div class="spinner"></div>
+				<p>Loading issue details…</p>
+			</div>
+
+			<ng-container *ngIf="!isLoading">
+				<div class="state-banner error" *ngIf="errorMessage">{{ errorMessage }}</div>
+				<div class="state-banner success" *ngIf="!errorMessage && successMessage">{{ successMessage }}</div>
+
+				<section class="issue-panel" *ngIf="issue as currentIssue">
+					<header class="issue-header">
+						<h1>{{ currentIssue.title }}</h1>
+					</header>
+
+					<section class="description-section">
+						<p class="label">Description :</p>
+						<p class="issue-description">{{ currentIssue.description }}</p>
+					</section>
+
+					<section class="details-section">
+						<h2>Details</h2>
+						<div class="details-grid">
+							<div class="detail-row">
+								<span class="detail-label">Type:</span>
+								<span class="detail-value">{{ formatLabel(currentIssue.type) }}</span>
+							</div>
+							<div class="detail-row">
+								<span class="detail-label">Sprint:</span>
+								<span class="detail-value">{{ currentIssue.sprint || '1' }}</span>
+							</div>
+							<div class="detail-row">
+								<span class="detail-label">Tags:</span>
+								<span class="detail-value tags-inline" *ngIf="tagList.length; else noTagsInline">
+									<span class="tag" *ngFor="let tag of tagList">#{{ tag }}</span>
+								</span>
+								<ng-template #noTagsInline>
+									<span class="detail-value">None</span>
+								</ng-template>
+							</div>
+							<div class="detail-row">
+								<span class="detail-label">Priority:</span>
+								<span class="detail-value">{{ formatLabel(currentIssue.priority) }}</span>
+							</div>
+							<div class="detail-row">
+								<span class="detail-label">Story Points:</span>
+								<span class="detail-value">{{ currentIssue.storyPoints || 'N/A' }}</span>
+							</div>
+						</div>
+					</section>
+
+					<section class="status-panel">
+						<div class="status-dropdown">
+							<select
+								id="status-select"
+								[disabled]="isSaving"
+								[(ngModel)]="selectedStatusCode"
+								(ngModelChange)="handleStatusSelect($event)"
+							>
+								<option *ngFor="let option of statusOptions" [ngValue]="option.code">
+									{{ option.label | uppercase }}
+								</option>
+							</select>
+						</div>
+						<button type="button" [disabled]="isSaveDisabled" (click)="saveStatus()">
+							{{ isSaving ? 'Saving…' : 'Save Updates' }}
+						</button>
+					</section>
+				</section>
+
+				<section class="empty-panel" *ngIf="!issue && !errorMessage">
+					<p>Select an issue from the dashboard to view its details.</p>
+				</section>
+			</ng-container>
+		</main>
+	</section>
+</ng-container>

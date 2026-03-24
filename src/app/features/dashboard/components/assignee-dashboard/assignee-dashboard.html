@@ -1,0 +1,85 @@
+<ng-container *ngIf="currentUser as user">
+	<section class="dashboard-shell">
+		<app-assignee-sidebar
+			[user]="user"
+			[assignedIssueCount]="assignedIssueCount"
+			(logout)="handleLogout()"
+		></app-assignee-sidebar>
+
+		<main class="dashboard-content">
+			<header class="dashboard-header">
+				<div class="search-wrapper">
+					<div class="search-field">
+						<input
+							type="text"
+							id="issue-search"
+							placeholder="Search issue by summary or description"
+							[formControl]="searchControl"
+						/>
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<circle cx="11" cy="11" r="7"></circle>
+							<line x1="16.65" y1="16.65" x2="21" y2="21"></line>
+						</svg>
+					</div>
+				</div>
+				<div class="app-branding">
+					<p>Issue Tracking System</p>
+				</div>
+			</header>
+
+			<div class="state-banner" *ngIf="isLoading">Loading your assignments…</div>
+			<div class="state-banner error" *ngIf="!isLoading && errorMessage">{{ errorMessage }}</div>
+
+			<ng-container *ngIf="!isLoading">
+				<ng-container *ngIf="issues.length; else noAssignments">
+					<section class="board" *ngIf="filteredIssues.length; else noMatches">
+						<div class="lane" *ngFor="let lane of lanes">
+							<header>
+								<div class="lane-header">
+									<span class="lane-icon" [ngClass]="lane.accentClass">
+										<ng-container [ngSwitch]="lane.key">
+											<span *ngSwitchCase="'TO_DO'">☰</span>
+											<span *ngSwitchCase="'DEVELOPMENT'">◇</span>
+											<span *ngSwitchCase="'TESTING'">☰</span>
+											<span *ngSwitchCase="'COMPLETED'">☑</span>
+										</ng-container>
+									</span>
+									<span class="lane-title">{{ lane.label | uppercase }}</span>
+									<span class="lane-count" [ngClass]="lane.accentClass">
+										{{ groupedIssues[lane.key]?.length || 0 }}
+									</span>
+								</div>
+							</header>
+							<div class="cards" *ngIf="groupedIssues[lane.key]?.length; else emptyLane">
+								<app-assignee-issue-card
+									*ngFor="let issue of groupedIssues[lane.key]; trackBy: trackByIssue"
+									[issue]="issue"
+									[avatarUrl]="user.profileImage"
+									(openIssue)="openIssue($event)"
+								></app-assignee-issue-card>
+							</div>
+						</div>
+					</section>
+				</ng-container>
+			</ng-container>
+
+			<ng-template #emptyLane>
+				<p class="lane-empty">No issues in this lane yet.</p>
+			</ng-template>
+
+			<ng-template #noAssignments>
+				<div class="empty-state">
+					<h3>{{ emptyMessage }}</h3>
+					<p>Once a project owner assigns work to you, it will appear here immediately.</p>
+				</div>
+			</ng-template>
+
+			<ng-template #noMatches>
+				<div class="empty-state">
+					<h3>No matches found</h3>
+					<p>Refine the search text or clear it to view all assignments.</p>
+				</div>
+			</ng-template>
+		</main>
+	</section>
+</ng-container>

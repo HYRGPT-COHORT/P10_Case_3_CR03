@@ -1,0 +1,21 @@
+<aside class="assignee-sidebar" aria-label="Assignee profile summary">
+	<div class="profile-card">
+		<ng-container *ngIf="user.profileImage && !imageLoadError; else fallbackAvatar">
+			<img [src]="user.profileImage" [alt]="user.name" class="avatar" (error)="onImageError()" />
+		</ng-container>
+		<ng-template #fallbackAvatar>
+			<div class="avatar">{{ initials }}</div>
+		</ng-template>
+		<div class="profile-copy">
+			<h2>{{ user.name || 'Assignee' }}</h2>
+			<p>{{ user.email }}</p>
+		</div>
+	</div>
+
+	<div class="stats" aria-label="Issue summary">
+		<strong>{{ assignedIssueCount }}</strong>
+		<p class="stat-subtext">Issues Assigned</p>
+	</div>
+
+	<button type="button" class="logout" (click)="onLogout()">Logout</button>
+</aside>

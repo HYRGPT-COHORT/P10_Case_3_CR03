@@ -1,0 +1,119 @@
+<section class="issue-create-shell">
+	<app-owner-sidebar
+		[user]="currentUser"
+		[projectsCreated]="stats.projectsCreated"
+		[issuesCreated]="stats.issuesCreated"
+		(logout)="handleLogout()"
+	></app-owner-sidebar>
+
+	<main class="workspace">
+		<header class="hero-bar">
+			<div>
+				<p class="eyebrow">Create Issue</p>
+				<h1>Track and assign work</h1>
+				<p class="subtitle">Capture the right metadata so your team can deliver with clarity.</p>
+			</div>
+			<span class="brand">Issue Tracking System</span>
+		</header>
+
+		<div class="state-banner info" *ngIf="isLoadingProjects || isLoadingAssignees">Loading workspace data…</div>
+		<div class="state-banner warning" *ngIf="!isLoadingProjects && !projects.length">
+			You need at least one project before creating an issue.
+		</div>
+		<div class="state-banner danger" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+		<form class="issue-form" [formGroup]="form" (ngSubmit)="handleSubmit()">
+			<div class="form-grid">
+				<label>
+					<span>Summary</span>
+					<input type="text" placeholder="Enter summary" formControlName="title" />
+					<small *ngIf="form.controls.title.touched && form.controls.title.hasError('required')">Summary is required.</small>
+					<small *ngIf="form.controls.title.hasError('minlength')">Minimum 5 characters.</small>
+					<small *ngIf="form.controls.title.hasError('maxlength')">Maximum 100 characters.</small>
+					<small *ngIf="form.controls.title.hasError('invalidCharacters')">Only letters, numbers, spaces, and - / . are allowed.</small>
+				</label>
+
+				<label>
+					<span>Type</span>
+					<select formControlName="type">
+						<option *ngFor="let option of typeOptions" [value]="option.value">{{ option.label }}</option>
+					</select>
+				</label>
+
+				<label>
+					<span>Project</span>
+					<select formControlName="projectId" [disabled]="isProjectSelectionDisabled">
+						<option value="" disabled>Select project</option>
+						<option *ngFor="let project of projects" [value]="project.id">{{ project.name }}</option>
+					</select>
+					<small *ngIf="form.controls.projectId.touched && form.controls.projectId.hasError('required')">Project is required.</small>
+					<small *ngIf="fieldErrors.projectId">{{ fieldErrors.projectId }}</small>
+				</label>
+
+				<label>
+					<span>Priority</span>
+					<select formControlName="priority">
+						<option *ngFor="let option of priorityOptions" [value]="option.value">{{ option.label }}</option>
+					</select>
+				</label>
+			</div>
+
+			<label class="full">
+				<span>Description</span>
+				<textarea rows="5" placeholder="Enter description" formControlName="description"></textarea>
+				<small *ngIf="form.controls.description.touched && form.controls.description.hasError('required')">Description is required.</small>
+				<small *ngIf="form.controls.description.hasError('minlength')">Minimum 10 characters.</small>
+				<small *ngIf="form.controls.description.hasError('maxlength')">Maximum 500 characters.</small>
+			</label>
+
+			<div class="form-grid">
+				<label>
+					<span>Assignee</span>
+					<select formControlName="assigneeId" [disabled]="isLoadingAssignees">
+						<option value="" disabled>Select assignee</option>
+						<option *ngFor="let member of assignees" [value]="member.id">{{ member.name }}</option>
+					</select>
+					<small *ngIf="form.controls.assigneeId.touched && form.controls.assigneeId.hasError('required')">Assignee is required.</small>
+					<small *ngIf="fieldErrors.assigneeId">{{ fieldErrors.assigneeId }}</small>
+				</label>
+
+				<label>
+					<span>Tags</span>
+					<input type="text" placeholder="Enter tags" formControlName="tags" />
+					<small *ngIf="form.controls.tags.hasError('maxlength')">Maximum 100 characters.</small>
+					<small *ngIf="fieldErrors.tags">{{ fieldErrors.tags }}</small>
+				</label>
+
+				<label>
+					<span>Sprint</span>
+					<input type="number" min="1" placeholder="Enter sprint" formControlName="sprint" />
+					<small *ngIf="form.controls.sprint.touched && form.controls.sprint.hasError('required')">Sprint is required.</small>
+					<small *ngIf="form.controls.sprint.hasError('positiveInteger')">Enter a positive integer.</small>
+					<small *ngIf="fieldErrors.sprint">{{ fieldErrors.sprint }}</small>
+				</label>
+
+				<label>
+					<span>Story Point</span>
+					<input type="number" min="1" placeholder="Enter story points" formControlName="storyPoints" />
+					<small *ngIf="form.controls.storyPoints.touched && form.controls.storyPoints.hasError('required')">Story point is required.</small>
+					<small *ngIf="form.controls.storyPoints.hasError('positiveInteger')">Enter a positive integer.</small>
+					<small *ngIf="fieldErrors.storyPoints">{{ fieldErrors.storyPoints }}</small>
+				</label>
+
+				<label>
+					<span>Status</span>
+					<select formControlName="status">
+						<option *ngFor="let option of statusOptions" [value]="option.value">{{ option.label }}</option>
+					</select>
+				</label>
+			</div>
+
+			<footer class="form-actions">
+				<button type="submit" [disabled]="form.invalid || isSubmitting || isProjectSelectionDisabled">
+					{{ isSubmitting ? 'Creating…' : 'Create' }}
+				</button>
+				<button type="button" class="ghost" (click)="handleReset()" [disabled]="isSubmitting">Reset</button>
+			</footer>
+		</form>
+	</main>
+</section>

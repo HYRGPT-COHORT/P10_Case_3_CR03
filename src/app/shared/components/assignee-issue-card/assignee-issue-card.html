@@ -1,0 +1,29 @@
+<article
+	class="issue-card"
+	role="button"
+	tabindex="0"
+	(click)="handleOpen()"
+	(keydown.enter)="handleOpen()"
+	(keydown.space)="$event.preventDefault(); handleOpen()"
+>
+	<header class="card-header">
+		<span class="issue-id">Id: {{ issue.id }}</span>
+		<span class="date">{{ issue.createdAt | date: 'dd-MM-yyyy':'Asia/Kolkata' }}</span>
+	</header>
+
+	<h3 class="issue-title">{{ issue.title }}</h3>
+	<p class="issue-description">{{ issue.description }}</p>
+
+	<footer class="card-footer">
+		<div class="assignee">
+			<ng-container *ngIf="avatarUrl; else fallbackAvatar">
+				<img [src]="avatarUrl" [alt]="issue.assigneeName || 'Assignee'" />
+			</ng-container>
+			<ng-template #fallbackAvatar>
+				<div class="avatar-small">{{ initials }}</div>
+			</ng-template>
+			<span class="assignee-name">{{ issue.assigneeName || 'Assignee' }}</span>
+		</div>
+		<span [class]="priorityClass">{{ issue.priority }}</span>
+	</footer>
+</article>

@@ -1,0 +1,80 @@
+<section class="project-create-shell">
+	<app-owner-sidebar
+		[user]="currentUser"
+		[projectsCreated]="stats.projectsCreated"
+		[issuesCreated]="stats.issuesCreated"
+		(logout)="handleLogout()"
+	></app-owner-sidebar>
+
+	<main class="workspace">
+		<header class="hero-bar">
+			<div>
+				<p class="eyebrow">Create Project</p>
+				<h1>Launch a new initiative</h1>
+				<p class="subtitle">Capture key dates, assign an owner, and keep delivery on track.</p>
+			</div>
+			<span class="brand">Issue Tracking System</span>
+		</header>
+
+		<div class="state-banner danger" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+		<form class="project-form" [formGroup]="form" (ngSubmit)="handleSubmit()">
+			<div class="form-grid">
+				<label>
+					<span>Project Name</span>
+					<input type="text" placeholder="Enter project name" formControlName="projectName" />
+					<small *ngIf="form.controls.projectName.touched && form.controls.projectName.hasError('required')">
+						Project name is required.
+					</small>
+					<small *ngIf="form.controls.projectName.hasError('maxlength')">Maximum 150 characters.</small>
+					<small *ngIf="form.controls.projectName.hasError('invalidCharacters')">
+						Only letters, numbers, spaces, and - / . are allowed.
+					</small>
+					<small *ngIf="fieldErrors.projectName">{{ fieldErrors.projectName }}</small>
+				</label>
+
+				<label>
+					<span>Project Owner</span>
+					<select formControlName="ownerId">
+						<option value="" disabled>Select owner</option>
+						<option *ngFor="let owner of ownerOptions; trackBy: trackByOwner" [value]="owner.id">
+							{{ owner.name }}
+						</option>
+					</select>
+					<small *ngIf="form.controls.ownerId.touched && form.controls.ownerId.hasError('required')">
+						Please choose a project owner.
+					</small>
+					<small *ngIf="fieldErrors.ownerId">{{ fieldErrors.ownerId }}</small>
+				</label>
+
+				<label>
+					<span>Project Start Date</span>
+					<input type="date" formControlName="startDate" />
+					<small *ngIf="form.controls.startDate.touched && form.controls.startDate.hasError('required')">
+						Start date is required.
+					</small>
+					<small *ngIf="fieldErrors.startDate">{{ fieldErrors.startDate }}</small>
+				</label>
+
+				<label>
+					<span>Project End Date</span>
+					<input type="date" formControlName="endDate" />
+					<small *ngIf="form.controls.endDate.touched && form.controls.endDate.hasError('required')">
+						End date is required.
+					</small>
+					<small *ngIf="form.controls.endDate.hasError('endBeforeStart')">
+						End date cannot be earlier than start date.
+					</small>
+					<small *ngIf="fieldErrors.endDate">{{ fieldErrors.endDate }}</small>
+				</label>
+			</div>
+
+			<footer class="form-actions">
+				<button type="submit" [disabled]="form.invalid || isSubmitting">
+					{{ isSubmitting ? 'Creating…' : 'Create' }}
+				</button>
+				<button type="button" class="ghost" (click)="handleReset()" [disabled]="isSubmitting">Reset</button>
+			</footer>
+		</form>
+	</main>
+</section>

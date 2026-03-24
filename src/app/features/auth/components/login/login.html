@@ -1,0 +1,83 @@
+<div class="auth-shell">
+  <div class="login-card">
+    <div class="brand-banner">
+      <span>Issue Tracking System</span>
+    </div>
+    <div class="card-copy">
+      <h2>Login</h2>
+      <p>Authenticate to triage issues, unblock teammates, and stay aligned.</p>
+    </div>
+    <form
+      #loginForm="ngForm"
+      (ngSubmit)="onSubmit(loginForm)"
+      class="login-form"
+      novalidate
+    >
+      <!-- Email Field -->
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          [(ngModel)]="loginData.email"
+          #email="ngModel"
+          required
+          email
+          [attr.pattern]="validationPatterns.EMAIL.source"
+          placeholder="name@company.com"
+          class="form-control"
+          [class.error]="isFieldInvalid(email)"
+        />
+        <div class="error-message" *ngIf="isFieldInvalid(email)">
+          <span *ngIf="email.errors?.['required']">{{ validationMessages.EMAIL.required }}</span>
+          <span *ngIf="email.errors?.['email'] || email.errors?.['pattern']">
+            {{ validationMessages.EMAIL.pattern }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Password Field -->
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          [(ngModel)]="loginData.password"
+          #password="ngModel"
+          required
+          minlength="8"
+          [attr.pattern]="validationPatterns.PASSWORD.source"
+          placeholder="Enter your password"
+          class="form-control"
+          [class.error]="isFieldInvalid(password)"
+        />
+        <div class="error-message" *ngIf="isFieldInvalid(password)">
+          <span *ngIf="password.errors?.['required']">{{ validationMessages.PASSWORD.required }}</span>
+          <span *ngIf="password.errors?.['pattern']">{{ validationMessages.PASSWORD.pattern }}</span>
+        </div>
+      </div>
+
+      <!-- Error Message -->
+      <div class="alert alert-error" *ngIf="errorMessage" aria-live="assertive">
+        {{ errorMessage }}
+      </div>
+
+      <!-- Submit Button -->
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="loginForm.invalid || isSubmitting"
+      >
+        {{ isSubmitting ? 'Logging in...' : 'Login' }}
+      </button>
+
+      <!-- Signup Link -->
+      <p class="signup-link">
+        Don't have an account?
+        <a routerLink="/auth/signup">Sign up here</a>
+      </p>
+    </form>
+  </div>
+</div>

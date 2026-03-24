@@ -1,0 +1,105 @@
+<ng-container *ngIf="!isLoading; else loadingState">
+	<section class="issue-detail-shell" *ngIf="issue as current; else errorState">
+		<header class="hero">
+			<div>
+				<p class="breadcrumb">
+					<a class="breadcrumb-link" (click)="goToProject()">PROJECT</a>
+					/
+					<a class="breadcrumb-link" (click)="goToIssues()">ISSUE</a>
+				</p>
+				<h1>{{ current.title }}</h1>
+				<p class="meta-row">
+					<span [ngClass]="statusClass(current.status)">{{ formatStatus(current.status) }}</span>
+					<span [ngClass]="priorityClass(current.priority)">{{ formatPriority(current.priority) }} priority</span>
+				</p>
+			</div>
+			<div class="hero-actions">
+				<a *ngIf="canEdit" [routerLink]="['/issues', current.id, 'edit']">Edit issue</a>
+				<a routerLink="/issues/create" class="ghost">New issue</a>
+			</div>
+		</header>
+
+		<div class="state-banner danger" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+		<section class="overview">
+			<div>
+				<p class="eyebrow">Reporter</p>
+				<h3>{{ current.reporterName || 'N/A' }}</h3>
+				<p>ID: {{ current.reporterId }}</p>
+			</div>
+			<div>
+				<p class="eyebrow">Assignee</p>
+				<h3>{{ current.assigneeName || 'Unassigned' }}</h3>
+				<p>{{ current.assigneeId || '—' }}</p>
+			</div>
+			<div>
+				<p class="eyebrow">Created</p>
+				<strong>{{ current.createdAt | date: 'medium':'Asia/Kolkata' }}</strong>
+				<p>Last update {{ current.updatedAt | date: 'medium':'Asia/Kolkata' }}</p>
+			</div>
+			<div>
+				<p class="eyebrow">Due</p>
+				<strong>{{ current.dueDate ? (current.dueDate | date: 'mediumDate':'Asia/Kolkata') : 'Not set' }}</strong>
+			</div>
+		</section>
+
+		<section class="description">
+			<h2>Context &amp; reproduction details</h2>
+			<p>{{ current.description }}</p>
+		</section>
+
+		<section class="status-panel">
+			<header>
+				<div>
+					<p class="eyebrow">Status</p>
+					<h3>Progress tracker</h3>
+				</div>
+				<span *ngIf="isUpdatingStatus">Updating…</span>
+			</header>
+			<div class="status-options">
+				<button
+					*ngFor="let option of statusOptions"
+					type="button"
+					[class.active]="option.value === current.status"
+					(click)="handleStatusChange(option.value)"
+				>
+					{{ option.label }}
+				</button>
+			</div>
+		</section>
+
+		<section class="activity">
+			<h2>Activity log</h2>
+			<ul>
+				<li>
+					<div>
+						<strong>Issue created</strong>
+						<p>Tracked by {{ current.reporterName || current.reporterId || 'N/A' }}</p>
+					</div>
+					<span>{{ current.createdAt | date: 'medium':'Asia/Kolkata' }}</span>
+				</li>
+				<li>
+					<div>
+						<strong>Status updated to {{ formatStatus(current.status) }}</strong>
+						<p>Latest activity recorded</p>
+					</div>
+					<span>{{ current.updatedAt | date: 'medium':'Asia/Kolkata' }}</span>
+				</li>
+			</ul>
+		</section>
+	</section>
+</ng-container>
+
+<ng-template #errorState>
+	<section class="issue-detail-shell error">
+		<div class="state-banner danger">{{ errorMessage || 'Issue not found.' }}</div>
+		<a routerLink="/owner-dashboard" class="ghost-link">Back to dashboard</a>
+	</section>
+</ng-template>
+
+<ng-template #loadingState>
+	<section class="issue-detail-shell loading">
+		<div class="loader"></div>
+		<p>Loading issue details…</p>
+	</section>
+</ng-template>

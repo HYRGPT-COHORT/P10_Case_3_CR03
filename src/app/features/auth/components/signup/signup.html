@@ -1,0 +1,113 @@
+<div class="signup-shell">
+  <div class="signup-card">
+    <div class="brand-banner">
+      <span>Issue Tracking System</span>
+    </div>
+    <div class="card-copy">
+      <h2>Signup</h2>
+      <p>Create a workspace identity for either Project Owners or Assignees.</p>
+    </div>
+    <form [formGroup]="signupForm" (ngSubmit)="onSubmit()" class="signup-form" novalidate>
+      <!-- Name Field -->
+      <div class="form-group">
+        <label for="name">Name *</label>
+        <input
+          type="text"
+          id="name"
+          formControlName="name"
+          placeholder="Enter full name"
+          class="form-control"
+          [class.error]="isFieldInvalid('name')"
+        />
+        <div class="error-message" *ngIf="isFieldInvalid('name')">
+          {{ getFieldError('name') }}
+        </div>
+      </div>
+      <!-- Email Field -->
+      <div class="form-group">
+        <label for="email">Email *</label>
+        <input
+          type="email"
+          id="email"
+          formControlName="email"
+          placeholder="name@company.com"
+          class="form-control"
+          [class.error]="isFieldInvalid('email')"
+        />
+        <div class="error-message" *ngIf="isFieldInvalid('email')">
+          {{ getFieldError('email') }}
+        </div>
+      </div>
+      <!-- Password Field -->
+      <div class="form-group">
+        <label for="password">Password *</label>
+        <input
+          type="password"
+          id="password"
+          formControlName="password"
+          placeholder="8+ chars with Aa1!"
+          class="form-control"
+          [class.error]="isFieldInvalid('password')"
+        />
+        <div class="error-message" *ngIf="isFieldInvalid('password')">
+          {{ getFieldError('password') }}
+        </div>
+      </div>
+      <!-- Profile Image URL Field -->
+      <div class="form-group">
+        <label for="profileImage">Profile Image URL *</label>
+        <input
+          type="text"
+          id="profileImage"
+          formControlName="profileImage"
+          placeholder="https://cdn.app/avatar.png"
+          class="form-control"
+          [class.error]="isFieldInvalid('profileImage')"
+        />
+        <div class="error-message" *ngIf="isFieldInvalid('profileImage')">
+          {{ getFieldError('profileImage') }}
+        </div>
+      </div>
+      <!-- Role Field -->
+      <div class="form-group">
+        <label for="role">Role *</label>
+        <select
+          id="role"
+          formControlName="role"
+          class="form-control"
+          [class.error]="isFieldInvalid('role')"
+        >
+          <option value="" disabled>Select your role</option>
+          <option *ngFor="let option of roleOptions" [value]="option.value">
+            {{ option.label }}
+          </option>
+        </select>
+        <div class="error-message" *ngIf="isFieldInvalid('role')">
+          {{ getFieldError('role') }}
+        </div>
+      </div>
+      <!-- Error Message -->
+      <div class="alert alert-error" *ngIf="errorMessage" aria-live="assertive">
+        {{ errorMessage }}
+      </div>
+      <!-- Success Message -->
+      <div class="alert alert-success" *ngIf="successMessage" aria-live="polite">
+        {{ successMessage }}
+      </div>
+      <!-- Submit Button -->
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="signupForm.invalid || isSubmitting"
+      >
+        {{ isSubmitting ? 'Creating Account...' : 'Create Account' }}
+      </button>
+
+      <!-- Login Link -->
+      <p class="login-link">
+        Already have an account?
+        <a routerLink="/auth/login">Login here</a>
+      </p>
+    </form>
+  </div>
+</div>

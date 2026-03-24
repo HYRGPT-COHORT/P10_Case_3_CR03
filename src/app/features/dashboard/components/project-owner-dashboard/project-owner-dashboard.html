@@ -1,0 +1,187 @@
+<ng-container *ngIf="currentUser as user">
+	<section class="dashboard-shell">
+		<app-owner-sidebar
+			[user]="user"
+			[projectsCreated]="totalProjectsCreated"
+			[issuesCreated]="totalIssuesCreated"
+			(logout)="onLogout()"
+		></app-owner-sidebar>
+
+		<main class="dashboard-content">
+			<header class="content-header">
+				<div>
+					<h1>Project Owner Dashboard</h1>
+					<p class="subtitle" *ngIf="selectedProject as project">
+						Tracking {{ project.name }} and its live delivery status
+					</p>
+				</div>
+				<div class="header-actions">
+					<button class="primary" routerLink="/projects/create">Create Project</button>
+				</div>
+			</header>
+
+			<section class="controls">
+				<div class="control">
+					<label>Project</label>
+					<select #projectSelect [value]="selectedProjectId || ''" (change)="onProjectChange(projectSelect.value)">
+						<option value="">All Projects</option>
+						<option *ngFor="let project of projects" [value]="project.id">
+							{{ project.name }}
+						</option>
+					</select>
+				</div>
+				<div class="control search">
+					<label>Search Issues</label>
+					<input type="text" placeholder="Try: sprint blockers" [formControl]="searchControl" />
+				</div>
+				<div class="control">
+					<label>Assignee</label>
+					<select #assigneeSelect [value]="assigneeFilter" (change)="onAssigneeChange(assigneeSelect.value)">
+						<option value="all">All assignees</option>
+						<option *ngFor="let assignee of assigneeOptions" [value]="assignee">{{ assignee }}</option>
+					</select>
+				</div>
+				<div class="control">
+					<label>Priority</label>
+					<select #prioritySelect [value]="priorityFilter" (change)="onPriorityChange(prioritySelect.value)">
+						<option value="all">All priorities</option>
+						<option value="low">Low</option>
+						<option value="medium">Medium</option>
+						<option value="high">High</option>
+						<option value="critical">Critical</option>
+					</select>
+				</div>
+			</section>
+
+			<section class="project-highlight" *ngIf="selectedProject as project; else allProjectsView">
+				<div class="project-card">
+					<div>
+						<p class="eyebrow">Active Project</p>
+						<h2>{{ project.name }}</h2>
+						<p class="description">{{ project.description || 'No description provided' }}</p>
+					</div>
+					<div class="project-metrics">
+						<div>
+							<p>Start</p>
+							<strong>
+								{{ project.startDate ? (project.startDate | date: 'dd-MM-yyyy':'Asia/Kolkata') : 'TBD' }}
+							</strong>
+						</div>
+						<div>
+							<p>End</p>
+							<strong>
+								{{ project.endDate ? (project.endDate | date: 'dd-MM-yyyy':'Asia/Kolkata') : 'TBD' }}
+							</strong>
+						</div>
+						<div>
+							<p>Status</p>
+							<strong class="status-pill">{{ (selectedProjectStatus || 'active') | titlecase }}</strong>
+						</div>
+						<div class="project-actions">
+							<button class="btn-delete" (click)="confirmDeleteProject()" [disabled]="isDeletingProject">
+								{{ isDeletingProject ? 'Deleting...' : 'Delete Project' }}
+							</button>
+						</div>
+					</div>
+				</div>
+				<!-- Delete Confirmation Dialog -->
+				<div class="delete-confirm-overlay" *ngIf="showDeleteConfirm">
+					<div class="delete-confirm-dialog">
+						<h3>Delete Project?</h3>
+						<p>This will permanently delete <strong>{{ project.name }}</strong> and all its issues. This action cannot be undone.</p>
+						<div class="dialog-actions">
+							<button class="btn-cancel" (click)="cancelDelete()">Cancel</button>
+							<button class="btn-confirm-delete" (click)="deleteProject()" [disabled]="isDeletingProject">
+								{{ isDeletingProject ? 'Deleting...' : 'Delete' }}
+							</button>
+						</div>
+					</div>
+				</div>
+			</section>
+			<ng-template #allProjectsView>
+				<section class="project-highlight" *ngIf="hasProjects">
+					<div class="project-card">
+						<div>
+							<p class="eyebrow">Overview</p>
+							<h2>All Projects</h2>
+							<p class="description">Viewing issues across all your projects</p>
+						</div>
+						<div class="project-metrics">
+							<div>
+								<p>Projects</p>
+								<strong>{{ totalProjectsCreated }}</strong>
+							</div>
+							<div>
+								<p>Total Issues</p>
+								<strong>{{ filteredIssues.length }}</strong>
+							</div>
+							<div>
+								<p>Status</p>
+								<strong class="status-pill">Active</strong>
+							</div>
+						</div>
+					</div>
+				</section>
+			</ng-template>
+
+			<div class="info-banner" *ngIf="isLoadingProjects || isLoadingIssues">Loading dashboard insights...</div>
+			<div class="info-banner error" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+			<section *ngIf="hasProjects; else noProjects" class="board">
+				<div class="lane" *ngFor="let lane of laneList">
+					<header>
+						<div>
+							<p class="eyebrow">{{ lane[1].label }}</p>
+							<h3>{{ groupedIssues[lane[0]].length }} issues</h3>
+						</div>
+						<span class="lane-accent" [ngClass]="lane[1].accent"></span>
+					</header>
+					<div class="lane-body" *ngIf="groupedIssues[lane[0]].length; else emptyLane">
+						<article
+							class="issue-card"
+							*ngFor="let issue of groupedIssues[lane[0]]"
+							(click)="openIssue(issue.id)"
+							tabindex="0"
+							(keydown.enter)="openIssue(issue.id)"
+							(keydown.space)="openIssue(issue.id); $event.preventDefault()"
+						>
+							<div class="issue-heading">
+								<span class="priority-tag" [ngClass]="issue.priority.toLowerCase()">{{ issue.priority }}</span>
+								<span class="created-on">
+									{{ issue.createdOn ? (issue.createdOn | date: 'mediumDate':'Asia/Kolkata') : 'NA' }}
+								</span>
+							</div>
+							<h4>{{ issue.summary }}</h4>
+							<p>{{ issue.description }}</p>
+							<div class="issue-footer">
+								<div class="assignee">
+									<ng-container *ngIf="shouldShowImage(issue); else initialsAvatar">
+										<img [src]="issue.assigneeProfileImage" [alt]="issue.assigneeName" class="avatar small" (error)="onImageError(issue.id)" />
+									</ng-container>
+									<ng-template #initialsAvatar>
+										<span class="avatar small">{{ issue.assigneeInitials }}</span>
+									</ng-template>
+									<div class="assignee-info">
+										<strong>{{ issue.assigneeName }}</strong>
+										<small>Reported by {{ issue.reporterName }}</small>
+									</div>
+								</div>
+								<span class="chevron">→</span>
+							</div>
+						</article>
+					</div>
+					<ng-template #emptyLane>
+						<p class="placeholder">No issues in this lane yet.</p>
+					</ng-template>
+				</div>
+			</section>
+			<ng-template #noProjects>
+				<div class="empty-state">
+					<h3>No projects yet</h3>
+					<p>Use the Create Project action to start organizing your workstreams.</p>
+					<button class="primary" routerLink="/projects/create">Create your first project</button>
+				</div>
+			</ng-template>
+		</main>
+	</section>
+</ng-container>
